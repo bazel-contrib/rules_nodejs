@@ -4282,4 +4282,14 @@ NODE_VERSIONS = {
         "24.22.3-windows_arm64": ("node-v24.22.3-win-arm64.zip", "node-v24.22.3-win-arm64", "b3cc74a295b39d4f273271e96f58c06dd2b35757ca12abec64c7d0598b434f14"),
         "24.22.3-windows_amd64": ("node-v24.22.3-win-x64.zip", "node-v24.22.3-win-x64", "e612af99f626ab415ea225af6bce5c971feb448cb5cae250bb1c3fa50c5f7d9f"),
     },
+    "24.23.0": {
+        "24.23.0-darwin_arm64": ("node-v24.23.0-darwin-arm64.tar.gz", "node-v24.23.0-darwin-arm64", "fceeebf57c1f4f18aa6aa92114e60e3a55fa8a31210fffac52a2886b24a957c6"),
+        "24.23.0-darwin_amd64": ("node-v24.23.0-darwin-x64.tar.gz", "node-v24.23.0-darwin-x64", "fea7684ed898b204119a840a8283e7062eb61c5a185c1965996d2ebfc36ef666"),
+        "24.23.0-linux_arm64": ("node-v24.23.0-linux-arm64.tar.xz", "node-v24.23.0-linux-arm64", "2887a787e600588c0bac69748f8544b5627aff1e6957634225e6f59940297d7b"),
+        "24.23.0-linux_ppc64le": ("node-v24.23.0-linux-ppc64le.tar.xz", "node-v24.23.0-linux-ppc64le", "2110fd746e7a10c49f1cc74205f57197f5833185e82f86dc3f35d953e53f1d87"),
+        "24.23.0-linux_s390x": ("node-v24.23.0-linux-s390x.tar.xz", "node-v24.23.0-linux-s390x", "cc2c96e90909d70d683e878efc35e8611da469aaaa6df388e80420357e6821f2"),
+        "24.23.0-linux_amd64": ("node-v24.23.0-linux-x64.tar.xz", "node-v24.23.0-linux-x64", "2fc22187ff0f84142061112bb34fa8e1f5161172f0735b8aa98ba45917fa2369"),
+        "24.23.0-windows_arm64": ("node-v24.23.0-win-arm64.zip", "node-v24.23.0-win-arm64", "aae1d7736df4a9ba8d29aa4e15690b067f3444d19c1988ffddc9edfa7e9fc348"),
+        "24.23.0-windows_amd64": ("node-v24.23.0-win-x64.zip", "node-v24.23.0-win-x64", "7f8cb5585b380e593928948c25f94dedea987f5f5a8d51fbbf3b2a1511cc8772"),
+    },
 }
