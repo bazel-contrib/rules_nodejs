@@ -1,0 +1,3 @@
+load(":nodejs_toolchains_repo_test.bzl", "platforms_use_no_aliases_test")
+
+platforms_use_no_aliases_test(name = "platforms_use_no_aliases_test")
