@@ -27,7 +27,7 @@ PLATFORMS = {
     "linux_arm64": struct(
         compatible_with = [
             "@platforms//os:linux",
-            "@platforms//cpu:arm64",
+            "@platforms//cpu:aarch64",
         ],
     ),
     "linux_s390x": struct(
@@ -44,14 +44,14 @@ PLATFORMS = {
     ),
     "darwin_amd64": struct(
         compatible_with = [
-            "@platforms//os:macos",
+            "@platforms//os:osx",
             "@platforms//cpu:x86_64",
         ],
     ),
     "darwin_arm64": struct(
         compatible_with = [
-            "@platforms//os:macos",
-            "@platforms//cpu:arm64",
+            "@platforms//os:osx",
+            "@platforms//cpu:aarch64",
         ],
     ),
     "windows_amd64": struct(
