@@ -34,6 +34,12 @@ export class Runfiles {
     // and one for each first-party module, not one per file.
     if (!!_env['RUNFILES_MANIFEST_FILE']) {
       this.manifest = this.loadRunfilesManifest(_env['RUNFILES_MANIFEST_FILE']!);
+      // Without a runfiles tree the repo mapping is only reachable through the
+      // manifest, so apparent repo names would otherwise never be mapped.
+      const repoMappingPath = this.manifest.get(REPO_MAPPING_RLOCATION);
+      if (repoMappingPath) {
+        this.repoMappings = this.parseRepoMappingFile(repoMappingPath);
+      }
     } else if (!!_env['RUNFILES_DIR']) {
       this.runfilesDir = path.resolve(_env['RUNFILES_DIR']!);
       this.repoMappings = this.parseRepoMapping(this.runfilesDir);
@@ -121,7 +127,7 @@ export class Runfiles {
     const runfilesEntries = new Map();
     const input = fs.readFileSync(manifestPath, {encoding: 'utf-8'});
 
-    for (const line of input.split('\n')) {
+    for (const line of input.split(/\r?\n/)) {
       if (!line) continue;
       const [runfilesPath, realPath] = line.split(' ');
       runfilesEntries.set(runfilesPath, realPath);
@@ -131,8 +137,10 @@ export class Runfiles {
   }
 
   parseRepoMapping(runfilesDir: string): RepoMappings | undefined {
-    const repoMappingPath = path.join(runfilesDir, REPO_MAPPING_RLOCATION);
+    return this.parseRepoMappingFile(path.join(runfilesDir, REPO_MAPPING_RLOCATION));
+  }
 
+  parseRepoMappingFile(repoMappingPath: string): RepoMappings | undefined {
     if (!fs.existsSync(repoMappingPath)) {
       // The repo mapping manifest only exists with Bzlmod, so it's not an
       // error if it's missing. Since any repository name not contained in the
@@ -147,7 +155,7 @@ export class Runfiles {
     // Each line of the repository mapping manifest has the form:
     // canonical name of source repo,apparent name of target repo,target repo runfiles directory
     // https://cs.opensource.google/bazel/bazel/+/1b073ac0a719a09c9b2d1a52680517ab22dc971e:src/main/java/com/google/devtools/build/lib/analysis/RepoMappingManifestAction.java;l=117
-    for (const line of mappings.split("\n")) {
+    for (const line of mappings.split(/\r?\n/)) {
       if (!line) continue;
 
       const [sourceRepo, targetRepoApparentName, targetRepoDirectory] = line.split(",");
@@ -260,7 +268,12 @@ export class Runfiles {
     if (this.repoMappings && moduleBase in this.repoMappings[sourceRepo]) {
       const mappedRepo = this.repoMappings[sourceRepo][moduleBase];
       if (mappedRepo !== moduleBase) {
-        const maybe = this._resolve(sourceRepo, mappedRepo, moduleTail);
+        // The manifest only lists files, so resolve the mapped repo together
+        // with its tail rather than looking up the bare repo directory.
+        const mappedPath = moduleTail
+          ? path.posix.join(mappedRepo, moduleTail.replace(/\\/g, '/'))
+          : mappedRepo;
+        const maybe = this._resolve(sourceRepo, mappedPath, undefined);
         if (maybe !== undefined) {
           return maybe;
         }
