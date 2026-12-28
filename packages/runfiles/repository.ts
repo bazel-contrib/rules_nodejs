@@ -35,9 +35,9 @@ export function callerRepositoryFromStack(skip: number): string {
 
   // If a file is not in an external repository, it is in the main repository,
   // which has the empty string as its canonical name.
-  if (!match || match[0] == "_main") {
+  if (!match || match[1] == "_main") {
     return "";
   }
 
-  return match[0];
+  return match[1];
 }

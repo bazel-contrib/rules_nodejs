@@ -127,7 +127,7 @@ export class Runfiles {
     const runfilesEntries = new Map();
     const input = fs.readFileSync(manifestPath, {encoding: 'utf-8'});
 
-    for (const line of input.split(/\r?\n/)) {
+    for (const line of input.split('\n')) {
       if (!line) continue;
       const [runfilesPath, realPath] = line.split(' ');
       runfilesEntries.set(runfilesPath, realPath);
@@ -155,7 +155,7 @@ export class Runfiles {
     // Each line of the repository mapping manifest has the form:
     // canonical name of source repo,apparent name of target repo,target repo runfiles directory
     // https://cs.opensource.google/bazel/bazel/+/1b073ac0a719a09c9b2d1a52680517ab22dc971e:src/main/java/com/google/devtools/build/lib/analysis/RepoMappingManifestAction.java;l=117
-    for (const line of mappings.split(/\r?\n/)) {
+    for (const line of mappings.split("\n")) {
       if (!line) continue;
 
       const [sourceRepo, targetRepoApparentName, targetRepoDirectory] = line.split(",");

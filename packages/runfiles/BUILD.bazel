@@ -6,6 +6,7 @@ tsc(
     name = "runfiles_lib",
     srcs = glob(["*.ts"]),
     tsconfig = "tsconfig.json",
+    visibility = ["//packages/runfiles:__subpackages__"],
 )
 
 copy_to_directory(

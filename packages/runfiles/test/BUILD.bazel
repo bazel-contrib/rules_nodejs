@@ -1,3 +1,9 @@
+load("@bazel_features//:features.bzl", "bazel_features")
+load("@bazel_skylib//rules:build_test.bzl", "build_test")
+
+# toolchain_type targets are allowed with Bazel 9.0.0-pre.20250311.1 and later.
+_TOOLCHAIN_TYPES_SUPPORTED = bazel_features.rules.aspect_propagation_context
+
 # Path of file must start similar to `test_fixture.md` in order to regression-test a
 # scenario where the runfile resolution would accidentally resolve the path to
 # `test_fixture.md` through a runfile manifest entry that starts similarly.
@@ -5,4 +11,22 @@ genrule(
     name = "_test_fixture.md.generated_file_suffix",
     outs = ["test_fixture.md.generated_file_suffix"],
     cmd = """echo "Generated" > $@""",
+)
+
+# Runs the test as a build action, which fails the build_test below on error.
+genrule(
+    name = "run_caller_repository_test",
+    srcs = [
+        "caller_repository_test.js",
+        "//packages/runfiles:runfiles_lib",
+    ],
+    outs = ["caller_repository_test.passed"],
+    cmd = "$(NODE_PATH) $(execpath caller_repository_test.js) $(execpaths //packages/runfiles:runfiles_lib) && touch $@",
+    toolchains = ["//nodejs:toolchain_type"] if _TOOLCHAIN_TYPES_SUPPORTED else ["@nodejs_toolchains//:resolved_toolchain"],
+    tools = [] if _TOOLCHAIN_TYPES_SUPPORTED else ["@nodejs_toolchains//:resolved_toolchain"],
+)
+
+build_test(
+    name = "caller_repository_test",
+    targets = [":run_caller_repository_test"],
 )
