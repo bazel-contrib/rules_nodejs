@@ -165,6 +165,23 @@ export class Runfiles {
     return repoMappings;
   }
 
+  /** Returns the repo mapping of the given source repository, if it is known. */
+  private _getRepoMapping(sourceRepo: string): RepoMappings[string] | undefined {
+    if (sourceRepo in this.repoMappings) {
+      return this.repoMappings[sourceRepo];
+    }
+    // Bazel may merge the repos of a module extension which have the same mapping
+    // into a single source repo ending with '*'. No such prefix contains another.
+    for (const repo in this.repoMappings) {
+      if (repo.endsWith('*') && sourceRepo.startsWith(repo.slice(0, -1))) {
+        return this.repoMappings[repo];
+      }
+    }
+    // The main repository always exists, but is not listed if none of its
+    // dependencies are in the runfiles.
+    return sourceRepo === '' ? Object.create(null) : undefined;
+  }
+
   /** Resolves the given module path. */
   resolve(modulePath: string, sourceRepo?: string): string {
     this._assertRunfilesResolved();
@@ -183,7 +200,7 @@ export class Runfiles {
       }
 
       // If the repository mappings were loaded ensure the source repository is valid.
-      if (!(sourceRepo in this.repoMappings)) {
+      if (!this._getRepoMapping(sourceRepo)) {
         throw new Error(
           `source repository "${sourceRepo}" not found in repo mappings: ${JSON.stringify(
             this.repoMappings,
@@ -265,8 +282,9 @@ export class Runfiles {
     }
 
     // Apply repo mappings to the moduleBase if it is a known repo.
-    if (this.repoMappings && moduleBase in this.repoMappings[sourceRepo]) {
-      const mappedRepo = this.repoMappings[sourceRepo][moduleBase];
+    const repoMapping = this.repoMappings && this._getRepoMapping(sourceRepo);
+    if (repoMapping && moduleBase in repoMapping) {
+      const mappedRepo = repoMapping[moduleBase];
       if (mappedRepo !== moduleBase) {
         // The manifest only lists files, so resolve the mapped repo together
         // with its tail rather than looking up the bare repo directory.

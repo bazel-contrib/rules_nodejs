@@ -29,7 +29,9 @@ export function callerRepository(): string {
 
 export function callerRepositoryFromStack(skip: number): string {
   const stack = new Error().stack.split("\n");
-  const file = stack[skip + 2]; // 0 is the Error(msg), 1 is this method, 2 is the caller
+  // 0 is the Error(msg), 1 is this method, 2 is the caller.
+  // Paths have backslashes on Windows.
+  const file = stack[skip + 2].replace(/\\/g, "/");
   const match =
     file.match(legacyExternalGeneratedFile) || file.match(legacyExternalFile);
 

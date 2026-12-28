@@ -15,18 +15,18 @@ genrule(
 
 # Runs the test as a build action, which fails the build_test below on error.
 genrule(
-    name = "run_caller_repository_test",
+    name = "run_repo_mapping_test",
     srcs = [
-        "caller_repository_test.js",
+        "repo_mapping_test.js",
         "//packages/runfiles:runfiles_lib",
     ],
-    outs = ["caller_repository_test.passed"],
-    cmd = "$(NODE_PATH) $(execpath caller_repository_test.js) $(execpaths //packages/runfiles:runfiles_lib) && touch $@",
+    outs = ["repo_mapping_test.passed"],
+    cmd = "$(NODE_PATH) $(execpath repo_mapping_test.js) $(execpaths //packages/runfiles:runfiles_lib) && touch $@",
     toolchains = ["//nodejs:toolchain_type"] if _TOOLCHAIN_TYPES_SUPPORTED else ["@nodejs_toolchains//:resolved_toolchain"],
     tools = [] if _TOOLCHAIN_TYPES_SUPPORTED else ["@nodejs_toolchains//:resolved_toolchain"],
 )
 
 build_test(
-    name = "caller_repository_test",
-    targets = [":run_caller_repository_test"],
+    name = "repo_mapping_test",
+    targets = [":run_repo_mapping_test"],
 )
