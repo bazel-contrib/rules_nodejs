@@ -42,6 +42,18 @@ _ATTRS = {
 
 NODE_EXTRACT_DIR = "bin/nodejs"
 
+# Node.js ships the OpenSSL headers of every platform that it can be built for, half of the files in
+# its package. These are the directories in include/node/openssl/archs of the platforms we install.
+# The Windows packages have no headers.
+_OPENSSL_ARCHS = {
+    "darwin_amd64": "darwin64-x86_64-cc",
+    "darwin_arm64": "darwin64-arm64-cc",
+    "linux_amd64": "linux-x86_64",
+    "linux_arm64": "linux-aarch64",
+    "linux_ppc64le": "linux-ppc64le",
+    "linux_s390x": "linux64-s390x",
+}
+
 GET_SCRIPT_DIR = """
 # From stackoverflow.com
 SOURCE="${BASH_SOURCE[0]}"
@@ -56,6 +68,11 @@ done
 SCRIPT_DIR="$(cd -P "$( dirname "$SOURCE" )" >/dev/null && pwd)"
 """
 
+def _node_platform(repository_ctx):
+    # If platform is unset, we assume the repository follows the naming convention
+    # @nodejs_PLATFORM where PLATFORM is one of BUILT_IN_NODE_PLATFORMS
+    return repository_ctx.attr.platform or repository_ctx.name.split("nodejs_", 1)[1]
+
 def _download_node(repository_ctx):
     """Used to download a Node.js runtime package.
 
@@ -63,9 +80,7 @@ def _download_node(repository_ctx):
       repository_ctx: The repository rule context
     """
 
-    # If platform is unset, we assume the repository follows the naming convention
-    # @nodejs_PLATFORM where PLATFORM is one of BUILT_IN_NODE_PLATFORMS
-    host_os = repository_ctx.attr.platform or repository_ctx.name.split("nodejs_", 1)[1]
+    host_os = _node_platform(repository_ctx)
 
     node_version = version_from_attr(repository_ctx, repository_ctx.attr)
 
@@ -238,7 +253,14 @@ filegroup(
 )
 filegroup(
   name = "npm_files",
-  srcs = glob(["bin/nodejs/**"]) + [":node_files"],
+  srcs = glob(
+    ["bin/nodejs/**"],
+    # Leave out the OpenSSL headers of other platforms.
+    exclude = ["bin/nodejs/include/node/openssl/archs/**"],
+  ) + glob(
+    ["bin/nodejs/include/node/openssl/archs/{openssl_arch}/**"],
+    allow_empty = True,
+  ) + [":node_files"],
 )
 """.format(
         node_bin_export = "\n  \"%s\"," % node_bin,
@@ -250,6 +272,7 @@ filegroup(
         node_entry = node_entry,
         npm_entry = npm_entry,
         npx_entry = npx_entry,
+        openssl_arch = _OPENSSL_ARCHS.get(_node_platform(repository_ctx), "none"),
     )
 
     if repository_ctx.attr.include_headers:

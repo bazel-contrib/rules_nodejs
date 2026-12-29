@@ -1,4 +1,5 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load(":npm_files_test.bzl", "openssl_archs_test")
 
 # Dummy test target that imports various targets from the
 # "@nodejs" repository. If a target of the repository is
@@ -71,3 +72,20 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
         ("node26_auto_fetch", "npx"),
     ]
 ]
+
+# Node.js ships the OpenSSL headers of about 20 platforms. Only those of the
+# platform itself should be inputs of the actions that run npm.
+openssl_archs_test(
+    name = "test_npm_files_openssl_archs",
+    archs = select({
+        "@bazel_tools//src/conditions:darwin_arm64": ["darwin64-arm64-cc"],
+        "@bazel_tools//src/conditions:darwin_x86_64": ["darwin64-x86_64-cc"],
+        "@bazel_tools//src/conditions:linux_aarch64": ["linux-aarch64"],
+        "@bazel_tools//src/conditions:linux_ppc64le": ["linux-ppc64le"],
+        "@bazel_tools//src/conditions:linux_s390x": ["linux64-s390x"],
+        "@bazel_tools//src/conditions:linux_x86_64": ["linux-x86_64"],
+        # The Windows packages have no headers.
+        "@bazel_tools//src/conditions:windows": [],
+    }),
+    target_under_test = "@nodejs//:npm_files",
+)
