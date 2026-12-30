@@ -75,22 +75,49 @@ NODE_TOOLCHAINS = [
     ]
 ]
 
-# Node.js ships the OpenSSL headers of about 20 platforms. Only those of the
-# platform itself should be inputs of the actions that run npm.
 [
     openssl_archs_test(
         name = "test_%s_npm_files_openssl_archs" % node_toolchain,
         archs = select({
-            "@bazel_tools//src/conditions:darwin_arm64": ["darwin64-arm64-cc"],
-            "@bazel_tools//src/conditions:darwin_x86_64": ["darwin64-x86_64-cc"],
-            "@bazel_tools//src/conditions:linux_aarch64": ["linux-aarch64"],
-            "@bazel_tools//src/conditions:linux_ppc64le": ["linux-ppc64le"],
-            "@bazel_tools//src/conditions:linux_s390x": ["linux64-s390x"],
-            "@bazel_tools//src/conditions:linux_x86_64": ["linux-x86_64"],
-            # The Windows packages have no headers.
+            "@bazel_tools//src/conditions:darwin": [
+                "darwin64-arm64-cc",
+                "darwin64-x86_64-cc",
+            ],
+            "@bazel_tools//src/conditions:linux_aarch64": [
+                "linux-aarch64",
+                "linux-x86_64",
+            ],
+            "@bazel_tools//src/conditions:linux_x86_64": [
+                "linux-aarch64",
+                "linux-x86_64",
+            ],
             "@bazel_tools//src/conditions:windows": [],
         }),
         target_under_test = "@%s//:npm_files" % node_toolchain,
     )
     for node_toolchain in NODE_TOOLCHAINS
+]
+
+[
+    openssl_archs_test(
+        name = "test_node16_%s_npm_files_openssl_archs" % platform,
+        archs = archs,
+        target_under_test = "@node16_%s//:npm_files" % platform,
+    )
+    for platform, archs in {
+        "darwin_amd64": [
+            "darwin64-arm64-cc",
+            "darwin64-x86_64-cc",
+        ],
+        "linux_arm64": [
+            "linux-aarch64",
+            "linux-x86_64",
+        ],
+        "linux_ppc64le": [
+            "linux-elf",
+            "linux-ppc64",
+            "linux-ppc64le",
+        ],
+        "linux_s390x": ["linux64-s390x"],
+    }.items()
 ]

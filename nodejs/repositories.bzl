@@ -42,16 +42,15 @@ _ATTRS = {
 
 NODE_EXTRACT_DIR = "bin/nodejs"
 
-# Node.js ships the OpenSSL headers of every platform that it can be built for, half of the files in
-# its package. These are the directories in include/node/openssl/archs of the platforms we install.
-# The Windows packages have no headers.
+# x86_64 and arm64 keep each other's headers, for cross-compiling. The ppc64le headers include
+# linux-elf or linux-ppc64 unless L_ENDIAN is defined.
 _OPENSSL_ARCHS = {
-    "darwin_amd64": "darwin64-x86_64-cc",
-    "darwin_arm64": "darwin64-arm64-cc",
-    "linux_amd64": "linux-x86_64",
-    "linux_arm64": "linux-aarch64",
-    "linux_ppc64le": "linux-ppc64le",
-    "linux_s390x": "linux64-s390x",
+    "darwin_amd64": ["darwin64-arm64-cc", "darwin64-x86_64-cc"],
+    "darwin_arm64": ["darwin64-arm64-cc", "darwin64-x86_64-cc"],
+    "linux_amd64": ["linux-aarch64", "linux-x86_64"],
+    "linux_arm64": ["linux-aarch64", "linux-x86_64"],
+    "linux_ppc64le": ["linux-elf", "linux-ppc64", "linux-ppc64le"],
+    "linux_s390x": ["linux64-s390x"],
 }
 
 GET_SCRIPT_DIR = """
@@ -255,10 +254,9 @@ filegroup(
   name = "npm_files",
   srcs = glob(
     ["bin/nodejs/**"],
-    # Leave out the OpenSSL headers of other platforms.
     exclude = ["bin/nodejs/include/node/openssl/archs/**"],
   ) + glob(
-    ["bin/nodejs/include/node/openssl/archs/{openssl_arch}/**"],
+    {openssl_headers},
     allow_empty = True,
   ) + [":node_files"],
 )
@@ -272,7 +270,10 @@ filegroup(
         node_entry = node_entry,
         npm_entry = npm_entry,
         npx_entry = npx_entry,
-        openssl_arch = _OPENSSL_ARCHS.get(_node_platform(repository_ctx), "none"),
+        openssl_headers = [
+            "bin/nodejs/include/node/openssl/archs/%s/**" % arch
+            for arch in _OPENSSL_ARCHS.get(_node_platform(repository_ctx), [])
+        ],
     )
 
     if repository_ctx.attr.include_headers:

@@ -17,5 +17,5 @@ def _openssl_archs_test_impl(ctx):
 
 openssl_archs_test = analysistest.make(
     _openssl_archs_test_impl,
-    attrs = {"archs": attr.string_list(doc = "The directories in openssl/archs that npm_files should have")},
+    attrs = {"archs": attr.string_list()},
 )
