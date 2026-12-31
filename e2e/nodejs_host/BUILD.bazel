@@ -1,4 +1,13 @@
 load("@rules_shell//shell:sh_test.bzl", "sh_test")
+load(":npm_files_test.bzl", "openssl_archs_test")
+
+NODE_TOOLCHAINS = [
+    "nodejs",
+    "node16",
+    "node16_nvmrc",
+    "node17_custom",
+    "node26_auto_fetch",
+]
 
 # Dummy test target that imports various targets from the
 # "@nodejs" repository. If a target of the repository is
@@ -18,13 +27,7 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
             "@%s//:npx_bin" % node_toolchain,
         ],
     )
-    for node_toolchain in [
-        "nodejs",
-        "node16",
-        "node16_nvmrc",
-        "node17_custom",
-        "node26_auto_fetch",
-    ]
+    for node_toolchain in NODE_TOOLCHAINS
 ]
 
 [
@@ -70,4 +73,51 @@ load("@rules_shell//shell:sh_test.bzl", "sh_test")
         ("node26_auto_fetch", "npm"),
         ("node26_auto_fetch", "npx"),
     ]
+]
+
+[
+    openssl_archs_test(
+        name = "test_%s_npm_files_openssl_archs" % node_toolchain,
+        archs = select({
+            "@bazel_tools//src/conditions:darwin": [
+                "darwin64-arm64-cc",
+                "darwin64-x86_64-cc",
+            ],
+            "@bazel_tools//src/conditions:linux_aarch64": [
+                "linux-aarch64",
+                "linux-x86_64",
+            ],
+            "@bazel_tools//src/conditions:linux_x86_64": [
+                "linux-aarch64",
+                "linux-x86_64",
+            ],
+            "@bazel_tools//src/conditions:windows": [],
+        }),
+        target_under_test = "@%s//:npm_files" % node_toolchain,
+    )
+    for node_toolchain in NODE_TOOLCHAINS
+]
+
+[
+    openssl_archs_test(
+        name = "test_node16_%s_npm_files_openssl_archs" % platform,
+        archs = archs,
+        target_under_test = "@node16_%s//:npm_files" % platform,
+    )
+    for platform, archs in {
+        "darwin_amd64": [
+            "darwin64-arm64-cc",
+            "darwin64-x86_64-cc",
+        ],
+        "linux_arm64": [
+            "linux-aarch64",
+            "linux-x86_64",
+        ],
+        "linux_ppc64le": [
+            "linux-elf",
+            "linux-ppc64",
+            "linux-ppc64le",
+        ],
+        "linux_s390x": ["linux64-s390x"],
+    }.items()
 ]
